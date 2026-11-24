@@ -5,5 +5,8 @@ const mainRouter = express.Router();
 // Authentication routes
 mainRouter.use("/auth", authRoutes);
 
+//api/questions routes
+mainRouter.use('/questions',questionsRoutes);
+
 
 export default mainRouter;
