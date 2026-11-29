@@ -1,32 +1,33 @@
+import crypto from "crypto";
+// crypto is a built-in Node.js module that provides cryptographic functionality.
+// It provides functionality for generating random bytes, creating hashes, encryption-related operations, and other cryptographic tasks.
+
 import { safeExecute } from "../../../../db/config.js";
+import { BadRequestError, NotFoundError } from "../../../utils/errors/index.js";
+import {
+  findSimilarQuestionsByQuestionId,
+  findSimilarQuestionsByText,
+  generateQuestionEmbedding,
+  getVectorConfig,
+  normalizeQuestionText,
+  storeQuestionVector,
+} from "./vector.service.js";
 
-const buildQuestionFilters = (filters) => {
-  const conditions = [];
-  const params = [];
+const generateQuestionHash = () => crypto.randomBytes(8).toString("hex");
+// It generates eight cryptographically random bytes.
+// .toString('hex')
+// This converts those random bytes into a hexadecimal string.
+// Example
+// a1b2c3d4e5f67890
 
-  if (filters.search) {
-    conditions.push("(q.title LIKE ? OR q.content LIKE ?)");
-    const searchTerm = `%${filters.search}%`;
-    params.push(searchTerm, searchTerm);
-  }
-
-  if (filters.mine && filters.userId) {
-    conditions.push("q.user_id = ?");
-    params.push(filters.userId);
-  }
-
-  if (conditions.length === 0) {
-    return { whereClause: "", params };
-  }
-
-  return {
-    whereClause: `WHERE ${conditions.join(" AND ")}`,
-    params,
-  };
-};
-
-
-
+/**
+ * Creates a new question and stores its vector embedding for semantic search.
+ * @param {Object} payload - The question data
+ * @param {string} payload.userId - ID of the user creating the question
+ * @param {string} payload.title - Title of the question
+ * @param {string} payload.content - Content/body of the question
+ * @returns {Promise<Object>} Object containing the created question
+ */
 export const createQuestionWithVectorService = async (payload) => {
   // Extract required fields from the payload
   const { userId, title, content } = payload;
@@ -109,6 +110,31 @@ export const createQuestionWithVectorService = async (payload) => {
   };
 };
 
+const buildQuestionFilters = (filters) => {
+  const conditions = [];
+  const params = [];
+
+  if (filters.search) {
+    conditions.push("(q.title LIKE ? OR q.content LIKE ?)");
+    const searchTerm = `%${filters.search}%`;
+    params.push(searchTerm, searchTerm);
+  }
+
+  if (filters.mine && filters.userId) {
+    conditions.push("q.user_id = ?");
+    params.push(filters.userId);
+  }
+
+  if (conditions.length === 0) {
+    return { whereClause: "", params };
+  }
+
+  return {
+    whereClause: `WHERE ${conditions.join(" AND ")}`,
+    params,
+  };
+};
+
 export const getQuestionsService = async (filters) => {
   const normalizedLimit = 100; // Fixed max 100 records
   const sortColumn = "q.created_at";
@@ -129,13 +155,14 @@ export const getQuestionsService = async (filters) => {
       u.last_name AS lastName,
       COUNT(DISTINCT a.answer_id) AS answerCount
     FROM questions q
-    JOIN users u ON q.user_id = u.user_id
+    JOIN users u ON u.user_id = q.user_id
     LEFT JOIN answers a ON a.question_id = q.question_id
     ${whereClause}
     GROUP BY q.question_id, u.user_id
     ORDER BY ${sortColumn} ${normalizedSortOrder}
     LIMIT ${normalizedLimit}
   `;
+
   const rows = await safeExecute(listSql, params);
 
   return {
@@ -153,7 +180,6 @@ export const getQuestionsService = async (filters) => {
         lastName: question.lastName,
       },
     })),
-
     meta: {
       limit: normalizedLimit,
       total: rows.length,
@@ -186,7 +212,6 @@ export const getSingleQuestionService = async ({ questionHash }) => {
   `;
 
   const questionRows = await safeExecute(questionSql, [questionHash]);
-
   if (questionRows.length === 0) {
     throw new NotFoundError("Question not found");
   }
@@ -227,7 +252,6 @@ export const getSingleQuestionService = async ({ questionHash }) => {
         lastName: question.lastName,
       },
     },
-
     answers: answers.map((answer) => ({
       id: answer.id,
       content: answer.content,
@@ -239,10 +263,78 @@ export const getSingleQuestionService = async ({ questionHash }) => {
         lastName: answer.lastName,
       },
     })),
-
     answersMeta: {
       limit: normalizedAnswerLimit,
       total: answers.length,
+    },
+  };
+};
+/**
+ * Performs semantic search on questions using vector similarity.
+ * @param {Object} params - Search parameters
+ */
+
+/**
+ * Performs semantic search on questions using vector similarity.
+ * @param {Object} params - Search parameters
+ * @param {string} params.query - The search query text
+ * @param {number} [params.k=5] - Maximum number of similar questions to return
+ * @param {number} [params.threshold] - Similarity threshold (uses config default if not provided)
+ * @returns {Promise<Object>} Object containing similar questions and search metadata
+ */
+export const searchQuestionsSemanticService = async ({
+  query,
+  k = 5,
+  threshold,
+}) => {
+  const sourceText = normalizeQuestionText({ title: query });
+  const vectorConfig = getVectorConfig();
+  const searchThreshold =
+    threshold !== undefined ? threshold : vectorConfig.recommendThreshold;
+  const result = await findSimilarQuestionsByText({
+    sourceText,
+    threshold: searchThreshold,
+    k,
+  });
+  return {
+    data: result.similarQuestions,
+    meta: {
+      query,
+      k,
+      threshold: searchThreshold,
+      total: result.similarQuestions.length,
+    },
+  };
+};
+
+export const getSimilarQuestionsService = async ({
+  questionHash,
+  k = 5,
+  threshold,
+}) => {
+  const questionRows = await safeExecute(
+    "SELECT question_id AS id FROM questions WHERE question_hash = ? LIMIT 1",
+    [questionHash],
+  );
+  if (questionRows.length === 0) {
+    throw new NotFoundError("Question not found");
+  }
+  const questionId = questionRows[0].id;
+  const vectorConfig = getVectorConfig();
+  const searchThreshold =
+    threshold !== undefined ? threshold : vectorConfig.recommendThreshold;
+  const similarQuestions = await findSimilarQuestionsByQuestionId({
+    questionId,
+    threshold: searchThreshold,
+    k,
+  });
+  return {
+    data: similarQuestions,
+    meta: {
+      questionHash,
+      k,
+      threshold: searchThreshold,
+      total: similarQuestions.length,
     },
   };
 };

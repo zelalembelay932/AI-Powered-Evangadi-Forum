@@ -3,14 +3,24 @@ import { ServiceUnavailableError } from "../../../utils/errors/index.js";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_TEXT_MODEL =
-  process.env.GEMINI_TEXT_MODEL || "gemini-2.5-flash-lite";
+  process.env.GEMINI_TEXT_MODEL || "gemini-3.5-flash-lite";
+const GEMINI_FALLBACK_MODEL =
+  process.env.GEMINI_FALLBACK_MODEL || "gemini-3.8-flash";
+const GEMINI_RECOVERY_MODEL = "gemini-3.5-flash-lite";
+const GEMINI_TEXT_MODELS = [
+  ...new Set([GEMINI_TEXT_MODEL, GEMINI_FALLBACK_MODEL, GEMINI_RECOVERY_MODEL]),
+];
+
+const getThinkingConfig = (model) =>
+  /^gemini-3(?:\.|-)/i.test(model)
+    ? { thinkingLevel: "low" }
+    : { thinkingBudget: 0 };
 
 if (!GEMINI_API_KEY) {
   throw new Error("GEMINI_API_KEY environment variable is required");
 }
 
-const ai = new GoogleGenAI({apiKey: GEMINI_API_KEY});
-
+const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
 /**
  * Strip optional markdown fence and parse JSON object from model text.
@@ -30,19 +40,41 @@ function parseJsonObjectFromGeminiText(raw) {
     return null;
   }
 }
-async function fetchGeminiJsonTextResponse(userPrompt) {
+async function fetchGeminiJsonTextResponse(userPrompt, model) {
   const response = await ai.models.generateContent({
-    model: GEMINI_TEXT_MODEL,
+    model,
     contents: userPrompt,
     config: {
-      maxOutputTokens: 300,
+      maxOutputTokens: 512,
+      thinkingConfig: getThinkingConfig(model),
     },
   });
 
-  console.log(response);
-
   const text = response?.text;
   return typeof text === "string" ? text : "";
+}
+
+async function fetchCoachResponse(userPrompt) {
+  let lastError;
+  for (let index = 0; index < GEMINI_TEXT_MODELS.length; index += 1) {
+    const model = GEMINI_TEXT_MODELS[index];
+    try {
+      return await fetchGeminiJsonTextResponse(userPrompt, model);
+    } catch (error) {
+      lastError = error;
+      const status = Number(error?.status);
+      const hasNextModel = index < GEMINI_TEXT_MODELS.length - 1;
+      if (![404, 429, 503].includes(status) || !hasNextModel) {
+        throw error;
+      }
+
+      console.warn(
+        `Gemini model ${model} returned ${status}; trying ${GEMINI_TEXT_MODELS[index + 1]}.`,
+      );
+    }
+  }
+
+  throw lastError;
 }
 
 /**
@@ -66,7 +98,7 @@ Rules:
 - Do not claim the question is "correct" or grade homework; give constructive checklist-style tips only.`;
 
   try {
-    const raw = await fetchGeminiJsonTextResponse(userPrompt);
+    const raw = await fetchCoachResponse(userPrompt);
     const parsed = parseJsonObjectFromGeminiText(raw);
     let tips = Array.isArray(parsed?.tips)
       ? parsed.tips
@@ -120,7 +152,7 @@ Rules:
 - note: one sentence, plain language, no markdown, under 200 characters. Frame as fit/relevance, not grading.`;
 
   try {
-    const raw = await fetchGeminiJsonTextResponse(userPrompt);
+    const raw = await fetchCoachResponse(userPrompt);
     const parsed = parseJsonObjectFromGeminiText(raw);
     const levelRaw = parsed?.level;
     const noteRaw = parsed?.note;
@@ -140,4 +172,3 @@ Rules:
     );
   }
 };
-
