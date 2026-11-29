@@ -1,5 +1,7 @@
 import express from "express";
 import authRoutes from "./auth/routes/auth.routes.js";
+import questionsRoutes from "./question/routes/question.routes.js";
+
 const mainRouter = express.Router();
 
 // Authentication routes
