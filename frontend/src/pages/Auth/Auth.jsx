@@ -1,4 +1,6 @@
-
+/**
+ * Auth: combined login + register form; switches mode without changing routes.
+ */
 import { useState } from "react";
 
 import { motion as Motion, AnimatePresence } from "framer-motion";
@@ -11,7 +13,7 @@ import {
   EyeOff,
   MessageSquare,
 } from "lucide-react";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/AuthContext.jsx";
 import styles from "./Auth.module.css";
 
 export default function Auth() {

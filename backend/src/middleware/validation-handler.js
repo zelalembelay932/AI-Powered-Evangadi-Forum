@@ -1,4 +1,5 @@
 import { validationResult } from 'express-validator';
+// express-validator stores validation results for the request
 import { BadRequestError } from '../utils/errors/index.js';
 
 export const validationErrorHandler = (req, res, next) => {
@@ -9,3 +10,6 @@ export const validationErrorHandler = (req, res, next) => {
   }
   next();
 };
+
+// validationResult(req) 
+    // If any exist, the middleware throws a 400 error; otherwise next() lets execution continue

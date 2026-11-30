@@ -40,6 +40,8 @@ router.get('/', getAnswersValidation, getAnswersController);
  * @desc Get one answer
  * @access Public
 */
+
+
 router.get('/:answerId', answerIdValidation, getSingleAnswerController);
 
 /**

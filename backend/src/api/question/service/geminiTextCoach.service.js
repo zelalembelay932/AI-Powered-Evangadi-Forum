@@ -2,44 +2,78 @@ import { GoogleGenAI } from "@google/genai";
 import { ServiceUnavailableError } from "../../../utils/errors/index.js";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+// Reads the Gemini API key from your backend environment variables.
 const GEMINI_TEXT_MODEL =
   process.env.GEMINI_TEXT_MODEL || "gemini-3.5-flash-lite";
+
 const GEMINI_FALLBACK_MODEL =
   process.env.GEMINI_FALLBACK_MODEL || "gemini-3.8-flash";
+  // Suppose our primary model is temporarily unavailable.
+      // our service attempts to use another model instead of immediately failing the user's request.
 const GEMINI_RECOVERY_MODEL = "gemini-3.5-flash-lite";
+
 const GEMINI_TEXT_MODELS = [
-  ...new Set([GEMINI_TEXT_MODEL, GEMINI_FALLBACK_MODEL, GEMINI_RECOVERY_MODEL]),
+  ...new Set([
+    GEMINI_TEXT_MODEL,
+    GEMINI_FALLBACK_MODEL,
+    GEMINI_RECOVERY_MODEL,
+  ]),
 ];
 
 const getThinkingConfig = (model) =>
   /^gemini-3(?:\.|-)/i.test(model)
     ? { thinkingLevel: "low" }
     : { thinkingBudget: 0 };
+// It checks whether the model name starts with the Gemini 3 naming pattern.
+
+// Expression	     Meaning
+// ^	          Beginning of the string
+// gemini-3	    Matches these characters
+// (?:...)	    Non-capturing group
+// \.	          Matches a literal dot
+// -	          Matches a hyphen
+// i	          Case-insensitive
+// .test(model)	Returns true or false
+
+// eg
+  // /^gemini-3(?:\.|-)/i.test("gemini-3.5-flash-lite");
+  // Returns: true
+  // /^gemini-3(?:\.|-)/i.test("gemini-2.5-flash");
+  //     Returns: false
 
 if (!GEMINI_API_KEY) {
   throw new Error("GEMINI_API_KEY environment variable is required");
 }
 
-const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+const ai = new GoogleGenAI({apiKey: GEMINI_API_KEY});
+
 
 /**
  * Strip optional markdown fence and parse JSON object from model text.
  * @param {string} raw
  * @returns {object|null}
  */
+
 function parseJsonObjectFromGeminiText(raw) {
   if (!raw || typeof raw !== "string") return null;
   let t = raw.trim();
   if (t.startsWith("```")) {
+    // Checks whether the text begins with three backticks.
     t = t.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "");
+    // Removes the opening and closing Markdown.
   }
   try {
     const v = JSON.parse(t);
     return v && typeof v === "object" && !Array.isArray(v) ? v : null;
+    // typeof v === "object"
+      // Checks whether the value is a JavaScript object.
+    // !Array.isArray(v)
+      // Ensures that the value is not an array.
   } catch {
     return null;
   }
 }
+
 async function fetchGeminiJsonTextResponse(userPrompt, model) {
   const response = await ai.models.generateContent({
     model,
@@ -67,7 +101,10 @@ async function fetchCoachResponse(userPrompt) {
       if (![404, 429, 503].includes(status) || !hasNextModel) {
         throw error;
       }
-
+// Error status	Meaning
+    // 404	Requested model or resource not found
+    // 429	Too many requests or quota/rate limit
+    // 503	Service temporarily unavailable
       console.warn(
         `Gemini model ${model} returned ${status}; trying ${GEMINI_TEXT_MODELS[index + 1]}.`,
       );
@@ -106,6 +143,8 @@ Rules:
           .map((t) => t.trim())
       : [];
     tips = tips.slice(0, 5);
+      // .slice() creates a new array containing the requested elements.
+      // It starts at index 0 and stops before index 5.
     if (tips.length === 0) {
       tips = [
         "Add any error messages or exact behavior you see.",
@@ -172,3 +211,4 @@ Rules:
     );
   }
 };
+

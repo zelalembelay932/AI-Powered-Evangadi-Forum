@@ -1,8 +1,8 @@
-import { apiClient } from "../core/api.client.js";
+import { apiClient } from '../core/api.client.js';
 
 export const questionService = {
   async getQuestions({ search, mine } = {}) {
-    const response = await apiClient.get("/api/questions", {
+    const response = await apiClient.get('/api/questions', {
       params: { search: search || undefined, mine: mine || undefined },
     });
     return response.data;
@@ -12,11 +12,15 @@ export const questionService = {
     return response.data;
   },
   async createQuestion(payload) {
-    const response = await apiClient.post("/api/questions", payload);
+    const response = await apiClient.post('/api/questions', payload);
+    return response.data;
+  },
+  async updateQuestion(questionHash, payload) {
+    const response = await apiClient.patch(`/api/questions/${questionHash}`, payload);
     return response.data;
   },
   async searchQuestionsSemantic(query, k = 5) {
-    const response = await apiClient.get("/api/questions/search", {
+    const response = await apiClient.get('/api/questions/search', {
       params: { query, k },
     });
     return response.data;
@@ -29,10 +33,9 @@ export const questionService = {
     return response.data;
   },
   async generateQuestionDraftCoach(payload) {
-    const response = await apiClient.post(
-      "/api/questions/draft-coach",
-      payload,
-    );
+    const response = await apiClient.post('/api/questions/draft-coach', payload, {
+      timeout: 120000,
+    });
     return response.data;
   },
   async assessAnswerFit(questionHash, answerText) {
