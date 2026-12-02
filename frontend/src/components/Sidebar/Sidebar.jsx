@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
-import { BookOpen, LayoutGrid, MessageSquare, PenSquare } from "lucide-react";
+import { BookOpen, LayoutGrid, LogOut, MessageSquare } from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext";
 import styles from "./Sidebar.module.css";
 
 const links = [
@@ -9,6 +10,15 @@ const links = [
 ];
 
 export default function Sidebar() {
+  const { user, logout } = useAuth();
+  const displayName =
+    [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Learner";
+  const initials =
+    [user?.firstName?.[0], user?.lastName?.[0]]
+      .filter(Boolean)
+      .join("")
+      .toUpperCase() || "U";
+
   return (
     <aside className={styles.sidebar}>
       <NavLink className={styles.brand} to="/dashboard" aria-label="Evangadi Forum home">
@@ -31,6 +41,29 @@ export default function Sidebar() {
           );
         })}
       </nav>
+      <div className={styles.sidebar__footer}>
+        <NavLink className={styles.newQuestion} to="/questions/ask">
+          New Question
+        </NavLink>
+        <div className={styles.profile}>
+          <span className={styles.profile__avatar} aria-hidden="true">
+            {initials}
+          </span>
+          <span className={styles.profile__identity}>
+            <strong>{displayName}</strong>
+            <span>Learner</span>
+          </span>
+        </div>
+        <button
+          className={styles.logout}
+          type="button"
+          onClick={logout}
+          aria-label="Log out"
+        >
+          <LogOut size={16} aria-hidden="true" />
+          <span>Logout</span>
+        </button>
+      </div>
     </aside>
   );
 }
