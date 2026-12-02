@@ -26,21 +26,6 @@ const getThinkingConfig = (model) =>
     : { thinkingBudget: 0 };
 // It checks whether the model name starts with the Gemini 3 naming pattern.
 
-// Expression	     Meaning
-// ^	          Beginning of the string
-// gemini-3	    Matches these characters
-// (?:...)	    Non-capturing group
-// \.	          Matches a literal dot
-// -	          Matches a hyphen
-// i	          Case-insensitive
-// .test(model)	Returns true or false
-
-// eg
-  // /^gemini-3(?:\.|-)/i.test("gemini-3.5-flash-lite");
-  // Returns: true
-  // /^gemini-3(?:\.|-)/i.test("gemini-2.5-flash");
-  //     Returns: false
-
 if (!GEMINI_API_KEY) {
   throw new Error("GEMINI_API_KEY environment variable is required");
 }
