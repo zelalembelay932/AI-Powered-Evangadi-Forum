@@ -10,6 +10,7 @@ import {
 import {
   calculateCosineSimilarity,
   generateQuestionEmbedding,
+  findRelevantDocumentChunks,
 } from "../question/service/vector.service.js";
 import {
   ragStorageDirectory,
@@ -342,6 +343,43 @@ export const searchInDocumentService = async ({
   };
 };
 
+// ============================================
+// 4. VERIFY DOCUMENT OWNERSHIP
+// ============================================
+
+export const getOwnedDocumentService = async ({ documentId, userId }) => {
+  const sql = `
+    SELECT
+      document_id,
+      user_id,
+      title,
+      mime_type,
+      byte_size,
+      storage_path,
+      status,
+      error_message,
+      created_at,
+      updated_at
+    FROM documents
+    WHERE document_id = ?
+      AND user_id = ?
+    LIMIT 1
+  `;
+
+  const rows = await safeExecute(sql, [documentId, userId]);
+
+  if (rows.length === 0) {
+    const error = new Error(
+      "Document not found or you do not have permission to access it.",
+    );
+
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return rows[0];
+};
+
 const generateGroundedAnswer = async ({ query, results }) => {
   if (!GEMINI_API_KEY) {
     throw new ServiceUnavailableError(
@@ -387,35 +425,51 @@ ${query}`;
 export const queryDocumentService = async ({
   documentId,
   userId,
-  query,
-  k = DEFAULT_SEARCH_RESULTS,
+  question,
+  topK = DEFAULT_TOP_K,
 }) => {
-  const search = await searchInDocumentService({
+  // 1. Verify that the document belongs to the logged-in user.
+  const document = await getOwnedDocumentService({
     documentId,
     userId,
-    query,
-    k,
   });
-  if (search.results.length === 0) {
-    return {
-      answer:
-        "I could not find relevant information for that question in this document.",
-      citations: [],
-      chunksUsed: [],
-    };
+
+  // 2. Ensure the document has finished processing.
+  if (document.status !== "ready") {
+    const error = new Error("This document is not ready for querying.");
+
+    error.statusCode = 409;
+    throw error;
   }
 
-  const answer = await generateGroundedAnswer({
-    query,
-    results: search.results,
+  // 3. Retrieve relevant chunks from this document only.
+  const retrieval = await findRelevantDocumentChunks({
+    documentId: document.document_id,
+    sourceText: question,
+    k: topK,
   });
+
+  const relevantChunks = retrieval.relevantChunks.map((chunk) => ({
+    chunkId: chunk.chunkId,
+    content: chunk.content,
+    similarity: Number(chunk.score.toFixed(4)),
+    pageStart: chunk.pageStart,
+    pageEnd: chunk.pageEnd,
+  }));
+
+  // 4. Generate an answer using only the retrieved chunks.
+  const aiResult = await generateDocumentAnswerService({
+    question,
+    relevantChunks,
+  });
+
+  // 5. Return the answer and its document citations.
   return {
-    answer,
-    citations: search.results.map((result, index) => ({
-      ref: index + 1,
-      chunkIndex: result.chunkIndex,
-    })),
-    chunksUsed: search.results.map((result) => result.chunkId),
+    documentId: document.document_id,
+    documentTitle: document.title,
+    question,
+    answer: aiResult.answer,
+    citations: aiResult.citations,
   };
 };
 
