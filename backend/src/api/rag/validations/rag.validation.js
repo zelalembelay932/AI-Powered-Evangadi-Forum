@@ -24,19 +24,3 @@ export const searchDocumentValidation = [
     .toInt(),
   validationErrorHandler,
 ];
-
-export const queryDocumentValidation = [
-  ...documentIdParamValidation.slice(0, -1),
-  body('query')
-    .trim()
-    .notEmpty()
-    .withMessage('Question is required')
-    .isLength({ max: 2000 })
-    .withMessage('Question must not exceed 2000 characters'),
-  body('k')
-    .optional()
-    .isInt({ min: 1, max: 20 })
-    .withMessage('k must be between 1 and 20')
-    .toInt(),
-  validationErrorHandler,
-];
