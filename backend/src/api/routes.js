@@ -1,9 +1,20 @@
-import express from "express";
-import authRoutes from "./auth/routes/auth.routes.js";
-const mainRouter = express.Router();
+import express from 'express';
+import authRoutes from './auth/routes/auth.routes.js';
+import questionsRoutes from './question/routes/question.routes.js'
+import answerRoutes from './answer/routes/answer.routes.js'
+// import ragRoutes from './rag/rag.routes.js';
+
+
+export const mainRouter = express.Router();
 
 // Authentication routes
-mainRouter.use("/auth", authRoutes);
+mainRouter.use('/auth', authRoutes);
+
+//  /api/questions
+mainRouter.use('/questions', questionsRoutes);
+
+//  /api/answer
+mainRouter.use('/answers', answerRoutes);
 
 
-export default mainRouter;
+// mainRouter.use('/rag', ragRoutes);

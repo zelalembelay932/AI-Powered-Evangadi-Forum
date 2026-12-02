@@ -5,18 +5,25 @@ import { authService } from "../services/auth/auth.service.js";
 /**
  * Authentication Context providing user state and auth methods.
  */
+
+
 const AuthContext = createContext(undefined);
+
 
 /**
  * AuthProvider component that wraps the app to provide authentication context.
  */
+
+
 export function AuthProvider({ children }) {
   // Authentication state
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Because React needs to inspect localStorage before deciding whether the user has an existing session.
   const navigate = useNavigate();
 
   // Initialize user state from localStorage on mount
+
   useEffect(() => {
     const token = authService.getStoredToken();
     const storedUser = authService.getStoredUser();
@@ -32,6 +39,7 @@ export function AuthProvider({ children }) {
    * Registers a new user. Does not automatically log them in.
    * @param {Object} userData - { firstName, lastName, email, password }
    */
+
   const register = async (userData) => {
     setLoading(true);
     try {
@@ -65,9 +73,9 @@ export function AuthProvider({ children }) {
    * Clears the user session and redirects to the login page.
    */
   const logout = () => {
-    authService.logout();
-    setUser(null);
-    navigate("/auth");
+    authService.logout(); // remove stored authentication data
+    setUser(null); // clears the react authentication state.
+    navigate("/auth"); // redirects the user to login 
   };
 
   // Context value with state and methods
