@@ -1,35 +1,51 @@
-import dotenv from "dotenv";
-
-dotenv.config();
-
-const { default: express } = await import("express");
-const { default: cors } = await import("cors");
-const { db } = await import("./db/config.js");
-const { default: mainRouter } = await import("./src/api/routes.js");
+import "dotenv/config";
+import express from "express";
+import { errorHandler } from "./src/middleware/error-handler.js";
+import { db } from "./db/config.js";
+import cors from "cors";
+import { authenticateUser } from "./src/middleware/authentication.js";
+import { mainRouter } from "./src/api/routes.js";
 
 const app = express();
-const PORT = process.env.PORT || 3777;
+const port = process.env.PORT || 3777;
 
+// Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Health check
+app.get("/health", authenticateUser, (req, res) => {
+  res.json({ status: "ok", timestamp: new Date() });
+});
 
-
+// main router
+// Adds /api prefix to every route inside mainRouter.
 app.use("/api", mainRouter);
+
+// Registers centralized error handling after the routes.
+app.use(errorHandler);
+
+// Start server
 const startServer = async () => {
   try {
     const connection = await db.getConnection();
 
-    console.log("Database connection established successfully!");
-
+    console.log("Database connection established successfully.");
     connection.release();
 
-    app.listen(PORT, () => {
-      console.log(`Server running at http://localhost:${PORT}`);
+    app.listen(port, (err) => {
+      if (err) {
+        console.error("Failed to start the server:", err.message);
+        process.exit(1);
+      }
+      console.log(`Server running on port http://localhost:${port}`);
     });
   } catch (error) {
-    console.error("Database connection failed:", error.message);
+    console.error(
+      "Failed to connect to the database. Server not started.",
+      error.message,
+    );
     process.exit(1);
   }
 };
