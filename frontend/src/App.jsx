@@ -6,11 +6,17 @@
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
-// import Layout from "./components/Layout/Layout";
+import Layout from "./components/Layout/Layout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 import Auth from "./pages/Auth/Auth";
-// import Dashboard from "./pages/Dashboard/Dashboard";
+import Dashboard from "./pages/Dashboard/Dashboard.jsx";
 import Landing from "./pages/Landing/Landing";
+import PostQuestion from "./pages/PostQuestion/PostQuestion.jsx";
+import QuestionDetail from "./pages/QuestionDetail/QuestionDetail.jsx";
+import MyQuestions from "./pages/MyQuestions/MyQuestions.jsx";
+
+
+
 
 function App() {
   return (
@@ -22,20 +28,20 @@ function App() {
           <Route path="/auth" element={<Auth />} />
 
           {/* Protected routes with Layout */}
-          <Route>
-            {/* <Route
+          <Route element={<Layout />}>
+            <Route
               path="/dashboard"
               element={
                 <ProtectedRoute>
                   <Dashboard />
                 </ProtectedRoute>
               }
-            /> */}
+            />
             <Route
               path="/questions/ask"
               element={
                 <ProtectedRoute>
-                  <h1>Ask a Question Page</h1>
+                  <PostQuestion />
                 </ProtectedRoute>
               }
             />
@@ -43,15 +49,15 @@ function App() {
               path="/my-questions"
               element={
                 <ProtectedRoute>
-                  <h1>My Questions Page</h1>
+                  <MyQuestions />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/question/:id"
+              path="/questions/:questionHash"
               element={
                 <ProtectedRoute>
-                  <h1>Question Detail Page</h1>
+                  <QuestionDetail />
                 </ProtectedRoute>
               }
             />
@@ -59,7 +65,7 @@ function App() {
               path="/rag-documents"
               element={
                 <ProtectedRoute>
-                  <h1>RAG Documents Page</h1>
+                  {/* <RagDocuments /> */}
                 </ProtectedRoute>
               }
             />

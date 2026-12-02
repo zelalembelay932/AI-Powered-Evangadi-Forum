@@ -3,8 +3,8 @@
  * @description Public marketing route (`/`). Layout and copy align with in-app
  *   shell tokens (cards, borders, slate + orange). No data fetching.
  */
-import { motion as Motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { motion as Motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import {
   Sparkles,
   MessageSquare,
@@ -16,9 +16,9 @@ import {
   Layers,
   FileText,
   Database,
-} from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
-import styles from './Landing.module.css';
+} from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext.jsx";
+import styles from "./Landing.module.css";
 
 export default function Landing() {
   const navigate = useNavigate();
@@ -26,14 +26,14 @@ export default function Landing() {
 
   const scrollToHowItWorks = () => {
     document
-      .getElementById('how-it-works')
-      ?.scrollIntoView({ behavior: 'smooth' });
+      .getElementById("how-it-works")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const scrollToCourseRag = () => {
     document
-      .getElementById('course-rag')
-      ?.scrollIntoView({ behavior: 'smooth' });
+      .getElementById("course-rag")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -41,10 +41,10 @@ export default function Landing() {
       <header className={styles.landing__header}>
         <div className={styles.landing__headerInner}>
           <button
-            type='button'
+            type="button"
             className={styles.landing__brand}
-            onClick={() => navigate('/')}
-            aria-label='Evangadi Forum home'
+            onClick={() => navigate("/")}
+            aria-label="Evangadi Forum home"
           >
             <span className={styles.landing__brandMark} aria-hidden>
               <MessageSquare size={20} strokeWidth={2} />
@@ -57,16 +57,16 @@ export default function Landing() {
             </span>
           </button>
 
-          <nav className={styles.landing__nav} aria-label='Marketing'>
+          <nav className={styles.landing__nav} aria-label="Marketing">
             <button
-              type='button'
+              type="button"
               className={styles.landing__navLink}
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             >
               Overview
             </button>
             <button
-              type='button'
+              type="button"
               className={styles.landing__navLink}
               onClick={scrollToCourseRag}
             >
@@ -74,7 +74,7 @@ export default function Landing() {
             </button>
 
             <button
-              type='button'
+              type="button"
               className={styles.landing__navLink}
               onClick={scrollToHowItWorks}
             >
@@ -85,9 +85,9 @@ export default function Landing() {
           <div className={styles.landing__headerActions}>
             {isAuthenticated ? (
               <button
-                type='button'
+                type="button"
                 className={styles.landing__btnPrimary}
-                onClick={() => navigate('/dashboard')}
+                onClick={() => navigate("/dashboard")}
               >
                 Open forum
                 <ArrowRight size={16} aria-hidden />
@@ -95,16 +95,16 @@ export default function Landing() {
             ) : (
               <>
                 <button
-                  type='button'
+                  type="button"
                   className={styles.landing__btnGhost}
-                  onClick={() => navigate('/auth')}
+                  onClick={() => navigate("/auth")}
                 >
                   Sign in
                 </button>
                 <button
-                  type='button'
+                  type="button"
                   className={styles.landing__btnPrimary}
-                  onClick={() => navigate('/auth')}
+                  onClick={() => navigate("/auth")}
                 >
                   Create account
                 </button>
@@ -132,7 +132,7 @@ export default function Landing() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.05 }}
               >
-                A calm place for{' '}
+                A calm place for{" "}
                 <span className={styles.landing__titleAccent}>
                   technical Q&A
                 </span>
@@ -145,10 +145,10 @@ export default function Landing() {
               >
                 Post with enough context for peers to help in one pass. Search
                 the archive by phrase or by meaning, keep your threads in one
-                place, and ground questions in{' '}
+                place, and ground questions in{" "}
                 <strong className={styles.landing__leadStrong}>
                   course documents
-                </strong>{' '}
+                </strong>{" "}
                 with retrieval-augmented generation (RAG) so answers cite the
                 right syllabus, readings, and handouts.
               </Motion.p>
@@ -159,18 +159,18 @@ export default function Landing() {
                 transition={{ delay: 0.15 }}
               >
                 <button
-                  type='button'
+                  type="button"
                   className={styles.landing__btnPrimary}
                   onClick={() =>
-                    navigate(isAuthenticated ? '/dashboard' : '/auth')
+                    navigate(isAuthenticated ? "/dashboard" : "/auth")
                   }
                 >
-                  {isAuthenticated ? 'Go to home' : 'Get started'}
+                  {isAuthenticated ? "Go to home" : "Get started"}
                   <ArrowRight size={16} aria-hidden />
                 </button>
                 {!isAuthenticated && (
                   <button
-                    type='button'
+                    type="button"
                     className={styles.landing__btnOutline}
                     onClick={scrollToHowItWorks}
                   >
@@ -182,7 +182,7 @@ export default function Landing() {
 
             <aside
               className={styles.landing__heroPanel}
-              aria-label='What you get'
+              aria-label="What you get"
             >
               <p className={styles.landing__heroPanelLabel}>At a glance</p>
               <ul className={styles.landing__heroPanelList}>
@@ -203,7 +203,7 @@ export default function Landing() {
                   <span>
                     <strong className={styles.landing__heroPanelStrong}>
                       Course RAG:
-                    </strong>{' '}
+                    </strong>{" "}
                     upload or sync course materials, retrieve the best chunks
                     for each question, and answer with citations, not generic
                     web text.
@@ -216,19 +216,19 @@ export default function Landing() {
 
         <section
           className={styles.landing__rag}
-          id='course-rag'
-          aria-labelledby='rag-heading'
+          id="course-rag"
+          aria-labelledby="rag-heading"
         >
           <div className={styles.landing__sectionInner}>
             <p className={styles.landing__ragEyebrow}>
               Retrieval-augmented generation
             </p>
-            <h2 className={styles.landing__sectionTitle} id='rag-heading'>
+            <h2 className={styles.landing__sectionTitle} id="rag-heading">
               How course RAG works with the forum
             </h2>
             <p className={styles.landing__sectionLead}>
-              Forum search already helps you find <em>similar questions</em>{' '}
-              from peers. RAG goes further: it finds{' '}
+              Forum search already helps you find <em>similar questions</em>{" "}
+              from peers. RAG goes further: it finds{" "}
               <em>evidence inside your own documents</em> (readings, rubrics,
               lab specs) and surfaces those snippets when you write or review an
               answer. That keeps AI assistance on-policy for Evangadi-style
@@ -354,11 +354,11 @@ export default function Landing() {
 
             <section
               className={styles.landing__process}
-              id='how-it-works'
-              aria-labelledby='how-heading'
+              id="how-it-works"
+              aria-labelledby="how-heading"
             >
               <div className={styles.landing__sectionInner}>
-                <h2 className={styles.landing__sectionTitle} id='how-heading'>
+                <h2 className={styles.landing__sectionTitle} id="how-heading">
                   How it works
                 </h2>
                 <p className={styles.landing__sectionLead}>
@@ -434,9 +434,9 @@ export default function Landing() {
                   forum index.
                 </p>
                 <button
-                  type='button'
+                  type="button"
                   className={styles.landing__btnPrimary}
-                  onClick={() => navigate('/auth')}
+                  onClick={() => navigate("/auth")}
                 >
                   Create free account
                   <ArrowRight size={16} aria-hidden />
@@ -456,13 +456,13 @@ export default function Landing() {
               <p className={styles.landing__sectionLead}>
                 Home has the live feed, shortcuts, and search. Your topics lists
                 only threads you started. Course-document RAG (ingest, retrieve,
-                cite) ties the Knowledge base to threads. Scroll to{' '}
+                cite) ties the Knowledge base to threads. Scroll to{" "}
                 <strong>Course RAG</strong> on this page for the full picture.
               </p>
               <button
-                type='button'
+                type="button"
                 className={styles.landing__btnPrimary}
-                onClick={() => navigate('/dashboard')}
+                onClick={() => navigate("/dashboard")}
               >
                 Open forum home
                 <ArrowRight size={16} aria-hidden />
@@ -482,22 +482,22 @@ export default function Landing() {
           </div>
           <div className={styles.landing__footerLinks}>
             <button
-              type='button'
+              type="button"
               className={styles.landing__footerLink}
-              onClick={() => navigate('/auth')}
+              onClick={() => navigate("/auth")}
             >
               Sign in
             </button>
             <span className={styles.landing__footerDot} aria-hidden>
               ·
             </span>
-            <a href='#' className={styles.landing__footerLinkAnchor}>
+            <a href="#" className={styles.landing__footerLinkAnchor}>
               Privacy
             </a>
             <span className={styles.landing__footerDot} aria-hidden>
               ·
             </span>
-            <a href='#' className={styles.landing__footerLinkAnchor}>
+            <a href="#" className={styles.landing__footerLinkAnchor}>
               Terms
             </a>
           </div>

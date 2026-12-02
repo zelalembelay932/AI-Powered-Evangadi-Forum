@@ -12,30 +12,14 @@ export default function MyQuestions() {
     let mounted = true;
     questionService
       .getQuestions({ mine: true })
-      .then((response) => mounted && setQuestions(response.data || []))
-      .catch(
-        (err) =>
-          mounted &&
-          setError(
-            err.response?.data?.msg ||
-              err.response?.data?.message ||
-              "Unable to load your questions.",
-          ),
-      )
+      .then(response => mounted && setQuestions(response.data || []))
+      .catch(err => mounted && setError(err.response?.data?.msg || err.response?.data?.message || "Unable to load your questions."))
       .finally(() => mounted && setIsLoading(false));
-    return () => {
-      mounted = false;
-    };
+    return () => { mounted = false; };
   }, []);
 
-  if (isLoading)
-    return <p className={styles.state}>Loading your questions...</p>;
-  if (error)
-    return (
-      <p className={styles.error} role="alert">
-        {error}
-      </p>
-    );
+  if (isLoading) return <p className={styles.state}>Loading your questions...</p>;
+  if (error) return <p className={styles.error} role="alert">{error}</p>;
 
   return (
     <div className={styles.page}>
@@ -45,9 +29,7 @@ export default function MyQuestions() {
           <h2>My Questions</h2>
           <p>Threads you have started in the community.</p>
         </div>
-        <Link className={styles.askButton} to="/questions/ask">
-          Ask a question <span aria-hidden="true">+</span>
-        </Link>
+        <Link className={styles.askButton} to="/questions/ask">Ask a question <span aria-hidden="true">+</span></Link>
       </header>
       {questions.length === 0 ? (
         <div className={styles.empty}>
@@ -57,7 +39,7 @@ export default function MyQuestions() {
         </div>
       ) : (
         <div className={styles.list}>
-          {questions.map((question) => (
+          {questions.map(question => (
             <Link
               key={question.id}
               to={`/questions/${question.questionHash}`}

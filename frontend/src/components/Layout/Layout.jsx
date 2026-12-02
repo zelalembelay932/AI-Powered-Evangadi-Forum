@@ -1,4 +1,5 @@
 import { Outlet, useLocation } from "react-router-dom";
+import { useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import Navbar from "../Navbar/Navbar.jsx";
 import Sidebar from "../Sidebar/Sidebar.jsx";
@@ -11,6 +12,7 @@ import styles from "./Layout.module.css";
 export default function Layout() {
   const location = useLocation();
   const { user, logout } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
 
   /** Navbar title: keep in sync with routes in `App.jsx`. */
   const getTitle = () => {
@@ -48,10 +50,13 @@ export default function Layout() {
           subtitle={getSubtitle()}
           user={user}
           onLogout={logout}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          showSearch={location.pathname === "/dashboard"}
         />
         <main className={styles.layout__main}>
           <div className={styles.layout__mainInner}>
-            <Outlet />
+            <Outlet context={{ searchQuery }} />
           </div>
         </main>
 

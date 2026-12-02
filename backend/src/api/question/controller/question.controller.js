@@ -1,4 +1,4 @@
-import { StatusCodes } from "http-status-codes";
+import { StatusCodes } from 'http-status-codes';
 // StatusCodes is an object provided by the http-status-codes npm package.
 import {
   createQuestionWithVectorService,
@@ -6,11 +6,12 @@ import {
   getQuestionsService,
   searchQuestionsSemanticService,
   getSingleQuestionService,
-} from "../service/question.service.js";
+  updateQuestionService,
+} from '../service/question.service.js';
 import {
   generateQuestionDraftCoachService,
   assessAnswerAgainstQuestionService,
-} from "../service/geminiTextCoach.service.js";
+} from '../service/geminiTextCoach.service.js';
 
 /**
  * Handles creating a new question.
@@ -22,9 +23,9 @@ import {
  */
 export const createQuestionController = async (req, res, next) => {
   // An Express handler that can await asynchronous service/database work.
-  // req  =>	Information coming from the client
-  // res =>	How to send the response
-  // next =>	How to continue middleware processing or handle errors
+// req  =>	Information coming from the client
+// res =>	How to send the response
+// next =>	How to continue middleware processing or handle errors
   try {
     const { title, content } = req.body;
     // Destructures the JSON request body fields
@@ -62,16 +63,16 @@ export const getQuestionsController = async (req, res, next) => {
       mine: req.query.mine,
       userId: req.user.id, // Pass the authenticated user's ID
 
-      // search	  Keyword to search for
-      // mine	   Whether the user wants only their questions
-      // userId	  ID of the authenticated user
+// search	  Keyword to search for
+// mine	   Whether the user wants only their questions
+// userId	  ID of the authenticated user
     };
 
     const result = await getQuestionsService(filters);
 
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Questions fetched successfully.",
+      message: 'Questions fetched successfully.',
       ...result,
     });
   } catch (error) {
@@ -116,19 +117,49 @@ export const getSingleQuestionController = async (req, res, next) => {
   }
 };
 
+/**
+ * Handles updating a question's title and content (author only).
+ *
+ * @param {import('express').Request} req - The Express request object.
+ * @param {import('express').Response} res - The Express response object.
+ * @param {import('express').NextFunction} next - The Express next function.
+ * @returns {Promise<void>}
+ */
+export const updateQuestionController = async (req, res, next) => {
+  try {
+    const { questionHash } = req.params;
+    const { title, content } = req.body;
+    const result = await updateQuestionService({
+      questionHash,
+      userId: req.user.id,
+      title,
+      content,
+    });
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: 'Question updated successfully.',
+      ...result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const searchQuestionsSemanticController = async (req, res, next) => {
   try {
     const result = await searchQuestionsSemanticService({
       query: req.query.query,
       // This extracts the search text from the URL.
-      // eg
-      // GET /api/questions/search?query=How%20can%20I%20connect%20a%20frontend%20to%20a%20backend
+          // eg
+          // GET /api/questions/search?query=How%20can%20I%20connect%20a%20frontend%20to%20a%20backend
       // Express makes the decoded value available through:
-      // req.query.query
-      // The value is:
-      // "How can I connect a frontend to a backend"
+            // req.query.query
+      // The value is:      
+        // "How can I connect a frontend to a backend"
 
-      // This is the text that Gemini will convert into a vector embedding.
+    // This is the text that Gemini will convert into a vector embedding.
+
 
       k: req.query.k ? Number(req.query.k) : 5,
       // This is an example of JavaScript's ternary operator.
@@ -140,7 +171,7 @@ export const searchQuestionsSemanticController = async (req, res, next) => {
     });
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Semantic search completed successfully.",
+      message: 'Semantic search completed successfully.',
       ...result,
     });
   } catch (error) {
@@ -160,7 +191,7 @@ export const getSimilarQuestionsController = async (req, res, next) => {
     });
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Similar questions fetched successfully.",
+      message: 'Similar questions fetched successfully.',
       ...result,
     });
   } catch (error) {
@@ -177,7 +208,7 @@ export const generateQuestionDraftCoachController = async (req, res, next) => {
     const data = await generateQuestionDraftCoachService({ title, content });
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Draft suggestions generated.",
+      message: 'Draft suggestions generated.',
       data,
     });
   } catch (error) {
@@ -200,7 +231,7 @@ export const assessAnswerAgainstQuestionController = async (req, res, next) => {
     });
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Answer fit assessed.",
+      message: 'Answer fit assessed.',
       data,
     });
   } catch (error) {
