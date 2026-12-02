@@ -1,4 +1,4 @@
-import { StatusCodes } from 'http-status-codes';
+import { StatusCodes } from "http-status-codes";
 import {
   createDocumentFromUploadService,
   deleteDocumentService,
@@ -7,7 +7,7 @@ import {
   listDocumentsForUserService,
   queryDocumentService,
   searchInDocumentService,
-} from './rag.service.js';
+} from "./rag.service.js";
 
 export const createDocumentController = async (req, res, next) => {
   try {
@@ -18,9 +18,9 @@ export const createDocumentController = async (req, res, next) => {
     res.status(StatusCodes.CREATED).json({
       success: true,
       message:
-        data.status === 'ready'
-          ? 'Document uploaded and processed.'
-          : 'Document uploaded, but processing failed.',
+        data.status === "ready"
+          ? "Document uploaded and processed."
+          : "Document uploaded, but processing failed.",
       data,
     });
   } catch (error) {
@@ -33,7 +33,7 @@ export const listDocumentsController = async (req, res, next) => {
     const data = await listDocumentsForUserService(req.user.id);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: 'Documents fetched successfully.',
+      message: "Documents fetched successfully.",
       data,
     });
   } catch (error) {
@@ -49,7 +49,7 @@ export const getDocumentMetaController = async (req, res, next) => {
     });
     res.status(StatusCodes.OK).json({
       success: true,
-      message: 'Document fetched successfully.',
+      message: "Document fetched successfully.",
       data,
     });
   } catch (error) {
@@ -63,9 +63,12 @@ export const getDocumentFileController = async (req, res, next) => {
       documentId: req.params.documentId,
       userId: req.user.id,
     });
-    res.type('application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="${pathSafeTitle(title)}"`);
-    res.sendFile(absolutePath, error => {
+    res.type("application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename="${pathSafeTitle(title)}"`,
+    );
+    res.sendFile(absolutePath, (error) => {
       if (error) next(error);
     });
   } catch (error) {
@@ -73,8 +76,10 @@ export const getDocumentFileController = async (req, res, next) => {
   }
 };
 
-const pathSafeTitle = title =>
-  String(title).replace(/[\r\n"\\]/g, '_').slice(0, 200);
+const pathSafeTitle = (title) =>
+  String(title)
+    .replace(/[\r\n"\\]/g, "_")
+    .slice(0, 200);
 
 export const searchInDocumentController = async (req, res, next) => {
   try {
@@ -86,7 +91,7 @@ export const searchInDocumentController = async (req, res, next) => {
     });
     res.status(StatusCodes.OK).json({
       success: true,
-      message: 'Ranked chunk excerpts.',
+      message: "Ranked chunk excerpts.",
       data,
     });
   } catch (error) {
@@ -104,7 +109,7 @@ export const queryDocumentController = async (req, res, next) => {
     });
     res.status(StatusCodes.OK).json({
       success: true,
-      message: 'Answer and citations.',
+      message: "Answer and citations.",
       data,
     });
   } catch (error) {
@@ -120,7 +125,7 @@ export const deleteDocumentController = async (req, res, next) => {
     });
     res.status(StatusCodes.OK).json({
       success: true,
-      message: 'Document deleted successfully.',
+      message: "Document deleted successfully.",
       data,
     });
   } catch (error) {
