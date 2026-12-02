@@ -28,3 +28,10 @@ export const authenticateUser = (req, res, next) => {
     throw new UnauthenticatedError('Authentication invalid');
   }
 };
+
+// `Authorization: Bearer <JWT>` is required. jwt.verify() validates the signature and expiry using JWT_SECRET.
+
+// The middleware places the decoded identity on req.user so the controller can use req.user.id. 
+
+// Do not accept userId from a public request body when the authenticated ID is available.
+

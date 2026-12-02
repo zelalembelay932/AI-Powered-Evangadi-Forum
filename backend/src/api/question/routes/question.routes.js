@@ -5,6 +5,7 @@ import {
   getQuestionsController,
   searchQuestionsSemanticController,
   getSingleQuestionController,
+  updateQuestionController,
   generateQuestionDraftCoachController,
   assessAnswerAgainstQuestionController,
 } from "../controller/question.controller.js";
@@ -14,6 +15,7 @@ import {
   getQuestionsValidation,
   searchQuestionsSemanticValidation,
   getSingleQuestionValidation,
+  updateQuestionValidation,
   generateQuestionDraftCoachValidation,
   assessAnswerAgainstQuestionValidation,
 } from "../validations/question.validation.js";
@@ -43,7 +45,9 @@ router.post(
  */
 // Task Name: List Questions (T-10)
 //  https://github.com/Evangadi-Academy/ai-powered-forum-project/blob/main/tasks/backend/question/list-questions.md
-https: router.get(
+https: 
+
+router.get(
   "/",
   authenticateUser,
   getQuestionsValidation,
@@ -59,7 +63,7 @@ https: router.get(
 // https://github.com/Evangadi-Academy/ai-powered-forum-project/blob/main/tasks/backend/question/search-questions.md
 
 router.get(
-  "/search",
+  '/search',
   authenticateUser,
   searchQuestionsSemanticValidation,
   searchQuestionsSemanticController,
@@ -74,11 +78,12 @@ router.get(
 // http://github.com/Evangadi-Academy/ai-powered-forum-project/blob/main/tasks/backend/question/draft-coach.md
 
 router.post(
-  "/draft-coach",
+  '/draft-coach',
   authenticateUser,
   generateQuestionDraftCoachValidation,
   generateQuestionDraftCoachController,
 );
+
 
 /**
  * @route GET /api/questions/:questionHash/similar
@@ -88,7 +93,7 @@ router.post(
 // Task Name: Find Similar Questions (T-11)
 // https://github.com/Evangadi-Academy/ai-powered-forum-project/blob/main/tasks/backend/question/similar-questions.md
 router.get(
-  "/:questionHash/similar",
+  '/:questionHash/similar',
   authenticateUser,
   getSimilarQuestionsValidation,
   getSimilarQuestionsController,
@@ -102,11 +107,12 @@ router.get(
 // Task Name: AI Answer Fit Evaluation (T-18)
 // http://github.com/Evangadi-Academy/ai-powered-forum-project/blob/main/tasks/backend/question/answer-fit.md
 router.post(
-  "/:questionHash/answer-fit",
+  '/:questionHash/answer-fit',
   authenticateUser,
   assessAnswerAgainstQuestionValidation,
   assessAnswerAgainstQuestionController,
 );
+
 
 /**
  * @route GET /api/questions/:questionHash
@@ -116,10 +122,30 @@ router.post(
 // Task Name: Get Single Question Details (T-10)
 // https://github.com/Evangadi-Academy/ai-powered-forum-project/blob/main/tasks/backend/question/single-question.md
 router.get(
-  "/:questionHash",
+  '/:questionHash',
   authenticateUser,
   getSingleQuestionValidation,
   getSingleQuestionController,
 );
 
+
+/**
+ * @route PATCH /api/questions/:questionHash
+ * @desc Update a question's title and content (author only)
+ * @access Private
+ */
+router.patch(
+  '/:questionHash',
+  authenticateUser,
+  updateQuestionValidation,
+  updateQuestionController,
+);
+
+
 export default router;
+
+
+
+
+
+
