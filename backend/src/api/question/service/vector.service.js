@@ -7,7 +7,8 @@ const GEMINI_EMBEDDING_MODEL =
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
-const RECOMMEND_THRESHOLD = Number(process.env.RECOMMEND_THRESHOLD) || 0.75;
+const DOCUMENT_RETRIEVAL_THRESHOLD =
+  Number(process.env.DOCUMENT_RETRIEVAL_THRESHOLD) || 0.5;
 const RECOMMEND_K = Number(process.env.RECOMMEND_K) || 5;
 
 if (!GEMINI_API_KEY) {
@@ -602,24 +603,9 @@ export async function findRelevantDocumentChunks({
   // Highest similarity first.
   similarities.sort((a, b) => b.score - a.score);
 
-  // TEMPORARY DEBUG LOGS
-  console.log("Document ID:", documentId);
-  console.log("Chunks retrieved from database:", rows.length);
-  console.log(
-    "Similarity scores:",
-    similarities.map((chunk) => ({
-      chunkId: chunk.chunkId,
-      score: chunk.score,
-      page: chunk.pageStart,
-    })),
-  );
-  console.log("Retrieval threshold:", DOCUMENT_RETRIEVAL_THRESHOLD);
-
   const relevantChunks = similarities
     .filter((chunk) => chunk.score >= DOCUMENT_RETRIEVAL_THRESHOLD)
     .slice(0, k);
-
-  console.log("Relevant chunks selected:", relevantChunks.length);
 
   return {
     documentId: Number(documentId),

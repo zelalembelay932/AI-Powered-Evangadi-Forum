@@ -17,6 +17,8 @@ import {
   resolveRagStoragePath,
 } from "./rag.upload.config.js";
 
+import { generateDocumentAnswerService } from "../../question/service/geminiTextCoach.service.js";
+
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_TEXT_MODEL =
   process.env.GEMINI_TEXT_MODEL || "gemini-2.5-flash-lite";
@@ -344,7 +346,7 @@ export const searchInDocumentService = async ({
 };
 
 // ============================================
-// 4. VERIFY DOCUMENT OWNERSHIP
+//  VERIFY DOCUMENT OWNERSHIP
 // ============================================
 
 export const getOwnedDocumentService = async ({ documentId, userId }) => {

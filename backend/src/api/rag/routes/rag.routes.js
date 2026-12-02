@@ -20,7 +20,6 @@ router.post(
 
 router.post(
   "/documents/:documentId/query",
-  authenticateUser,
   queryDocumentValidation,
   queryDocumentController,
 );
