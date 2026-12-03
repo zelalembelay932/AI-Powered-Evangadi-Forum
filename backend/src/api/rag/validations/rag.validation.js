@@ -1,26 +1,26 @@
-import { body, param, query } from 'express-validator';
-import { validationErrorHandler } from '../../middleware/validation-handler.js';
+import { body, param, query } from "express-validator";
+import { validationErrorHandler } from "../../middleware/validation-handler.js";
 
 export const documentIdParamValidation = [
-  param('documentId')
+  param("documentId")
     .isInt({ min: 1 })
-    .withMessage('Document id must be a positive integer')
+    .withMessage("Document id must be a positive integer")
     .toInt(),
   validationErrorHandler,
 ];
 
 export const searchDocumentValidation = [
   ...documentIdParamValidation.slice(0, -1),
-  query('query')
+  query("query")
     .trim()
     .notEmpty()
-    .withMessage('Search query is required')
+    .withMessage("Search query is required")
     .isLength({ max: 2000 })
-    .withMessage('Search query must not exceed 2000 characters'),
-  query('k')
+    .withMessage("Search query must not exceed 2000 characters"),
+  query("k")
     .optional()
     .isInt({ min: 1, max: 20 })
-    .withMessage('k must be between 1 and 20')
+    .withMessage("k must be between 1 and 20")
     .toInt(),
   validationErrorHandler,
 ];

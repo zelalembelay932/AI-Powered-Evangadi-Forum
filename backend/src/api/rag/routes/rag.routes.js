@@ -8,9 +8,14 @@ import {
 import express from "express";
 import { authenticateUser } from "../../middleware/authentication.js";
 import {
-  createDocumentController,
-} from "./rag.controller.js";
-import { createDocumentMulterErrorHandler } from "./rag.upload.config.js";
+  
+  listDocumentsController,
+  
+} from './rag.controller.js'
+
+import {
+  
+} from './rag.validation.js';
 
 
 router.get(
@@ -20,10 +25,8 @@ router.get(
 );
 router.use(authenticateUser);
 
-router.post(
-  "/documents",
-  createDocumentMulterErrorHandler,
-  createDocumentController,
-);
+
+router.get('/documents', listDocumentsController);
+
 
 export default router;
