@@ -35,17 +35,20 @@
   flex: 0 0 auto;
   align-items: center;
   gap: 0.65rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--border);
 }
 
 .avatar {
   display: grid;
   width: 2rem;
   height: 2rem;
+  flex: 0 0 auto;
   place-items: center;
   border-radius: var(--radius-full);
-  color: var(--primary-dark);
-  background: var(--primary-light);
-  font-size: var(--text-sm);
+  color: #155e75;
+  background: #a5f3fc;
+  font-size: var(--text-xs);
   font-weight: var(--font-semibold);
 }
 
@@ -54,6 +57,7 @@
   overflow: hidden;
   color: var(--text-secondary);
   font-size: var(--text-sm);
+  font-weight: var(--font-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -115,16 +119,13 @@
   height: 2.2rem;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius-md);
   color: var(--text-secondary);
-  background: var(--surface);
-  font-size: var(--text-xs);
-  font-weight: var(--font-medium);
+  background: transparent;
 }
 
 .logout:hover {
-  border-color: var(--primary);
   color: var(--primary-dark);
   background: var(--primary-light);
 }
@@ -143,6 +144,7 @@
 
   .navbar__user {
     gap: 0.4rem;
+    padding-left: 0.6rem;
   }
 
   .navbar__name {

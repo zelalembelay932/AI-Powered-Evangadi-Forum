@@ -12,6 +12,11 @@ export default function Navbar({
 }) {
   const displayName =
     [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "User";
+  const initials =
+    [user?.firstName?.[0], user?.lastName?.[0]]
+      .filter(Boolean)
+      .join("")
+      .toUpperCase() || "U";
 
   return (
     <header className={styles.navbar}>
@@ -33,9 +38,16 @@ export default function Navbar({
         </form>
       )}
       <div className={styles.navbar__user}>
-        <span className={styles.avatar} aria-hidden="true">{displayName.slice(0, 1).toUpperCase()}</span>
         <span className={styles.navbar__name}>{displayName}</span>
-        <button className={styles.logout} type="button" onClick={onLogout} aria-label="Log out">
+        <span className={styles.avatar} aria-hidden="true">
+          {initials}
+        </span>
+        <button
+          className={styles.logout}
+          type="button"
+          onClick={onLogout}
+          aria-label="Log out"
+        >
           <LogOut size={17} aria-hidden="true" />
         </button>
       </div>
