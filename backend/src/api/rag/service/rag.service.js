@@ -1,42 +1,26 @@
 import { readFile, stat, unlink } from "node:fs/promises";
-// This imports three asynchronous file-system functions from Node.js.
-
-// The node:fs/promises module allows us to work with files using Promises, which means we can use async and await.
-// readFile()
-// Reads a file and returns its contents.
-// stat()
-// Checks information about an existing file.
-// unlink()
-// Deletes a file from disk.
-
 import path from "node:path";
-// The module provides functions for safely working with file paths across operating systems.
 import { PDFParse } from "pdf-parse";
-// This package is responsible for extracting readable text from PDF documents.
-
-import { safeExecute } from "../../../db/config.js";
+import { safeExecute } from "../../../../db/config.js";
 import {
   BadRequestError,
   NotFoundError,
   ServiceUnavailableError,
-} from "../../utils/errors/index.js";
-
+} from "../../../utils/errors/index.js";
 import {
   calculateCosineSimilarity,
   generateQuestionEmbedding,
-} from "../question/service/vector.service.js";
+} from "../../question/service/vector.service.js";
 import {
   ragStorageDirectory,
   resolveRagStoragePath,
-} from "./rag.upload.config.js";
+} from "../config/rag.upload.config.js";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_TEXT_MODEL =
   process.env.GEMINI_TEXT_MODEL || "gemini-2.5-flash-lite";
-
 const readNumberSetting = (name, fallback, min, max) => {
   const rawValue = process.env[name];
-  // process.env.RAG_CHUNK_CHARS
   if (rawValue === undefined || rawValue === "") return fallback;
   const value = Number(rawValue);
   return Number.isFinite(value) && value >= min && value <= max
@@ -433,4 +417,19 @@ export const queryDocumentService = async ({
     })),
     chunksUsed: search.results.map((result) => result.chunkId),
   };
+};
+
+export const deleteDocumentService = async ({ documentId, userId }) => {
+  const document = await assertOwnedDocument(documentId, userId);
+  const absolutePath = resolveRagStoragePath(document.storagePath);
+  try {
+    await unlink(absolutePath);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+  await safeExecute(
+    "DELETE FROM documents WHERE document_id = ? AND user_id = ?",
+    [documentId, userId],
+  );
+  return { id: Number(documentId) };
 };

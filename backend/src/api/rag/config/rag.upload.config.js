@@ -3,10 +3,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import multer from "multer";
-import { BadRequestError } from "../../utils/errors/index.js";
+import { BadRequestError } from "../../../utils/errors/index.js";
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
-const backendDirectory = path.resolve(currentDirectory, "../../..");
+const backendDirectory = path.resolve(currentDirectory, "../../../..");
+
 export const ragStorageDirectory = path.resolve(
   backendDirectory,
   process.env.RAG_UPLOAD_DIR || "storage/rag",
