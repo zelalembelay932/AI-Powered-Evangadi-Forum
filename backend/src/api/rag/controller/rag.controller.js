@@ -1,3 +1,4 @@
+import { createReadStream } from "node:fs";
 import { StatusCodes } from "http-status-codes";
 import {
   createDocumentFromUploadService,
@@ -7,7 +8,7 @@ import {
   listDocumentsForUserService,
   queryDocumentService,
   searchInDocumentService,
-} from "./rag.service.js";
+} from "../service/rag.service.js";
 
 export const createDocumentController = async (req, res, next) => {
   try {

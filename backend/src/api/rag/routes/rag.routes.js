@@ -1,5 +1,7 @@
 import express from "express";
-import { authenticateUser } from "../../middleware/authentication.js";
+// 3 ደረጃ ወደ ላይ ወጥቶ src/middleware/authentication.js-ን ያገኛል
+import { authenticateUser } from "../../../middleware/authentication.js";
+// 1 ደረጃ ወደ ላይ ወጥቶ ወደ controller, config, validations ይገባል
 import {
   createDocumentController,
   deleteDocumentController,
@@ -8,13 +10,13 @@ import {
   listDocumentsController,
   queryDocumentController,
   searchInDocumentController,
-} from "./rag.controller.js";
-import { createDocumentMulterErrorHandler } from "./rag.upload.config.js";
+} from "../controller/rag.controller.js";
+import { createDocumentMulterErrorHandler } from "../config/rag.upload.config.js";
 import {
   documentIdParamValidation,
   queryDocumentValidation,
   searchDocumentValidation,
-} from "./rag.validation.js";
+} from "../validations/rag.validation.js";
 
 const router = express.Router();
 

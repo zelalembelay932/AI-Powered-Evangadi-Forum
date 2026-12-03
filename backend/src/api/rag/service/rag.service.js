@@ -1,20 +1,20 @@
 import { readFile, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 import { PDFParse } from "pdf-parse";
-import { safeExecute } from "../../../db/config.js";
+import { safeExecute } from "../../../../db/config.js";
 import {
   BadRequestError,
   NotFoundError,
   ServiceUnavailableError,
-} from "../../utils/errors/index.js";
+} from "../../../utils/errors/index.js";
 import {
   calculateCosineSimilarity,
   generateQuestionEmbedding,
-} from "../question/service/vector.service.js";
+} from "../../question/service/vector.service.js";
 import {
   ragStorageDirectory,
   resolveRagStoragePath,
-} from "./rag.upload.config.js";
+} from "../config/rag.upload.config.js";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_TEXT_MODEL =
