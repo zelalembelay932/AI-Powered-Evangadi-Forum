@@ -1,21 +1,21 @@
 import { StatusCodes } from 'http-status-codes';
 import {
- 
-  listDocumentsForUserService,
- 
+  searchInDocumentService,
 } from './rag.service.js';
-
-
-export const listDocumentsController = async (req, res, next) => {
+export const searchInDocumentController = async (req, res, next) => {
   try {
-    const data = await listDocumentsForUserService(req.user.id);
+    const data = await searchInDocumentService({
+      documentId: req.params.documentId,
+      userId: req.user.id,
+      query: req.query.query,
+      k: req.query.k,
+    });
     res.status(StatusCodes.OK).json({
       success: true,
-      message: 'Documents fetched successfully.',
+      message: 'Ranked chunk excerpts.',
       data,
     });
   } catch (error) {
     next(error);
   }
 };
-
