@@ -99,23 +99,7 @@ export const searchInDocumentController = async (req, res, next) => {
   }
 };
 
-export const queryDocumentController = async (req, res, next) => {
-  try {
-    const data = await queryDocumentService({
-      documentId: req.params.documentId,
-      userId: req.user.id,
-      query: req.body.query,
-      k: req.body.k,
-    });
-    res.status(StatusCodes.OK).json({
-      success: true,
-      message: "Answer and citations.",
-      data,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
+
 
 export const deleteDocumentController = async (req, res, next) => {
   try {
@@ -132,3 +116,25 @@ export const deleteDocumentController = async (req, res, next) => {
     next(error);
   }
 };
+
+export const queryDocumentController = async (req, res, next) => {
+  try {
+    const { documentId } = req.params;
+    const { question } = req.body;
+
+    const data = await queryDocumentService({
+      documentId,
+      userId: req.user.id,
+      question,
+    });
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Document question answered successfully.",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
