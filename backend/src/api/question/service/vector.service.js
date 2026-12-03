@@ -7,7 +7,8 @@ const GEMINI_EMBEDDING_MODEL =
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
-const RECOMMEND_THRESHOLD = Number(process.env.RECOMMEND_THRESHOLD) || 0.75;
+const DOCUMENT_RETRIEVAL_THRESHOLD =
+  Number(process.env.DOCUMENT_RETRIEVAL_THRESHOLD) || 0.5;
 const RECOMMEND_K = Number(process.env.RECOMMEND_K) || 5;
 
 if (!GEMINI_API_KEY) {
@@ -519,7 +520,99 @@ export function getVectorConfig() {
   };
 }
 
+// ============================================
+//  FIND RELEVANT DOCUMENT CHUNKS
+// ============================================
 
+export async function findRelevantDocumentChunks({
+  documentId,
+  sourceText,
+  k = 5,
+}) {
+  // findRelevantDocumentChunks();
+  // Generate an embedding for the user's question.
+  let embeddingResult;
+
+  try {
+    embeddingResult = await generateQuestionEmbedding(sourceText, {
+      taskType: "RETRIEVAL_QUERY",
+    });
+  } catch (error) {
+    console.error("Document query embedding generation failed:", error);
+
+    throw new ServiceUnavailableError(
+      "Failed to generate an embedding for your question. Please try again later.",
+    );
+  }
+
+  const queryEmbedding = embeddingResult.embedding;
+
+  // Retrieve embeddings belonging ONLY to the selected document.
+  const sql = `
+    SELECT
+      dc.chunk_id,
+      dc.document_id,
+      dc.chunk_index,
+      dc.content,
+      dc.page_start,
+      dc.page_end,
+      dcv.embedding
+    FROM document_chunks dc
+    INNER JOIN document_chunk_vectors dcv
+      ON dc.chunk_id = dcv.chunk_id
+    WHERE dc.document_id = ?
+      AND dcv.status = ?
+  `;
+
+  let rows;
+
+  try {
+    rows = await safeExecute(sql, [documentId, "ready"]);
+  } catch (error) {
+    console.error("Failed to retrieve document chunk embeddings:", error);
+    throw error;
+  }
+
+  // Calculate similarity between the question and each chunk.
+  const similarities = [];
+
+  for (const row of rows) {
+    try {
+      const storedEmbedding =
+        typeof row.embedding === "string"
+          ? JSON.parse(row.embedding)
+          : row.embedding;
+
+      const score = calculateCosineSimilarity(queryEmbedding, storedEmbedding);
+
+      similarities.push({
+        chunkId: row.chunk_id,
+        documentId: row.document_id,
+        chunkIndex: row.chunk_index,
+        content: row.content,
+        pageStart: row.page_start,
+        pageEnd: row.page_end,
+        score,
+      });
+    } catch (error) {
+      console.warn(`Skipping document chunk ${row.chunk_id}:`, error.message);
+    }
+  }
+
+  // Highest similarity first.
+  // Highest similarity first.
+  similarities.sort((a, b) => b.score - a.score);
+
+  const relevantChunks = similarities
+    .filter((chunk) => chunk.score >= DOCUMENT_RETRIEVAL_THRESHOLD)
+    .slice(0, k);
+
+  return {
+    documentId: Number(documentId),
+    question: sourceText,
+    relevantChunks,
+  };
+}
 
 
 

@@ -2,7 +2,6 @@ import { createReadStream } from "node:fs";
 import { StatusCodes } from "http-status-codes";
 import {
   createDocumentFromUploadService,
-  deleteDocumentService,
   getDocumentFileService,
   getDocumentMetaService,
   listDocumentsForUserService,
@@ -11,6 +10,7 @@ import {
 } from "../service/rag.service.js";
 
 export const createDocumentController = async (req, res, next) => {
+  // Its is to receive an uploaded PDF and initiate the document-processing operation.
   try {
     const data = await createDocumentFromUploadService({
       file: req.file,
@@ -118,18 +118,3 @@ export const queryDocumentController = async (req, res, next) => {
   }
 };
 
-export const deleteDocumentController = async (req, res, next) => {
-  try {
-    const data = await deleteDocumentService({
-      documentId: req.params.documentId,
-      userId: req.user.id,
-    });
-    res.status(StatusCodes.OK).json({
-      success: true,
-      message: "Document deleted successfully.",
-      data,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
