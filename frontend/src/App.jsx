@@ -14,6 +14,7 @@ import Landing from "./pages/Landing/Landing";
 import PostQuestion from "./pages/PostQuestion/PostQuestion.jsx";
 import QuestionDetail from "./pages/QuestionDetail/QuestionDetail.jsx";
 import MyQuestions from "./pages/MyQuestions/MyQuestions.jsx";
+import RagDocuments from "./pages/RagDocuments/RagDocuments.jsx";
 
 
 
@@ -65,7 +66,7 @@ function App() {
               path="/rag-documents"
               element={
                 <ProtectedRoute>
-                  {/* <RagDocuments /> */}
+                  <RagDocuments />
                 </ProtectedRoute>
               }
             />
